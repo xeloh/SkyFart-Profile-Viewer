@@ -1,0 +1,4 @@
+The pv_*.png textures in this folder are taken unmodified from NotEnoughUpdates
+(https://github.com/NotEnoughUpdates/NotEnoughUpdates,
+src/main/resources/assets/notenoughupdates/), which is licensed under the
+GNU Lesser General Public License v3.0 (see COPYING.LESSER in that repository).

@@ -1,0 +1,125 @@
+package me.owdding.skyblockpv.screens.windowed.tabs.mining
+
+import com.mojang.authlib.GameProfile
+import me.owdding.lib.displays.*
+import me.owdding.skyblockpv.SkyBlockPv
+import me.owdding.skyblockpv.api.data.profile.SkyBlockProfile
+import me.owdding.skyblockpv.data.api.skills.FossilTypes
+import me.owdding.skyblockpv.data.api.skills.GlaciteData
+import me.owdding.skyblockpv.data.repo.CorpseMilestoneData
+import me.owdding.skyblockpv.data.repo.EssenceData.addMiningPerk
+import me.owdding.skyblockpv.screens.PvTab
+import me.owdding.skyblockpv.utils.LayoutUtils.scrollWithinFrame
+import me.owdding.skyblockpv.utils.Utils
+import me.owdding.skyblockpv.utils.components.PvLayouts
+import me.owdding.skyblockpv.utils.components.PvWidgets
+import me.owdding.skyblockpv.utils.displays.ExtraDisplays
+import me.owdding.skyblockpv.utils.theme.PvColors
+import net.minecraft.client.gui.layouts.Layout
+import net.minecraft.world.item.Items
+import tech.thatgravyboat.skyblockapi.api.repo.apis.SkyBlockItemsRepo
+import tech.thatgravyboat.skyblockapi.utils.extentions.toFormattedString
+import tech.thatgravyboat.skyblockapi.utils.extentions.toTitleCase
+import tech.thatgravyboat.skyblockapi.utils.text.Text
+import tech.thatgravyboat.skyblockapi.utils.text.Text.wrap
+import tech.thatgravyboat.skyblockapi.utils.text.TextStyle.bold
+
+class GlaciteScreen(gameProfile: GameProfile, profile: SkyBlockProfile? = null) : BaseMiningScreen(gameProfile, profile) {
+
+    override fun getLayout(bg: DisplayWidget): Layout {
+        val glacite = profile.glacite ?: run {
+            Utils.openTab(PvTab.MINING, gameProfile, profile)
+            return PvLayouts.empty()
+        }
+        // Info, Fossils and Corpses Looted side by side across the window, in tightly boxed labels
+        val row = PvLayouts.horizontal(3) {
+            widget(getInfoWidget(glacite)) { alignVerticallyMiddle() }
+            widget(getFossilWidget(glacite)) { alignVerticallyMiddle() }
+            widget(getCorpseWidget(glacite)) { alignVerticallyMiddle() }
+        }
+        // Drawn at normal size; scrolls only if it doesn't fit inside the window's frame
+        return row.scrollWithinFrame()
+    }
+
+    private fun getInfoWidget(glacite: GlaciteData) = PvWidgets.compactLabel(
+        title = "Info",
+        element = PvLayouts.vertical(3) {
+            fun grayText(text: String) = display(ExtraDisplays.grayText(text))
+
+            grayText("Mineshaft Entered: ${glacite.mineshaftsEntered.toFormattedString()}")
+
+            addMiningPerk(profile, "frozen_skin")
+            addMiningPerk(profile, "prehistorian")
+            addMiningPerk(profile, "resourceful")
+            addMiningPerk(profile, "dwarven_expertise")
+            addMiningPerk(profile, "chilled_to_the_bone")
+            addMiningPerk(profile, "cut_loose")
+            addMiningPerk(profile, "sleight_of_hand")
+        },
+        icon = SkyBlockPv.id("icon/item/clipboard"),
+    )
+
+    private fun getFossilWidget(glacite: GlaciteData) = PvWidgets.compactLabel(
+        title = "Fossils",
+        element = FossilTypes.fossils.map { (id, fossil) ->
+            val unlocked = glacite.fossilsDonated.contains(id.split("_").first())
+            val inPetMenu = profile.pets.any { pet -> pet.type == fossil.pet }
+
+            val item = if (unlocked) SkyBlockItemsRepo.getItemStackOrDefault(id)
+            else Items.DYE.gray().defaultInstance
+
+            val hover = Text.multiline(
+                Text.of(fossil.name).apply {
+                    bold = true
+                },
+                Text.join(
+                    Text.of("Donated: ").withColor(PvColors.GRAY),
+                    Text.of(if (unlocked) "Yes" else "No").withColor(if (unlocked) PvColors.GREEN else PvColors.RED),
+                ),
+                Text.join(
+                    Text.of("In Pet Menu: ").withColor(PvColors.GRAY),
+                    Text.of(if (inPetMenu) "Yes" else "No").withColor(if (inPetMenu) PvColors.GREEN else PvColors.RED),
+                    if (!inPetMenu) Text.of("§a${fossil.pet.toTitleCase()}").wrap(" §7(", "§7)") else null,
+                ),
+            )
+
+            Displays.padding(2, Displays.item(item).withTooltip(hover))
+        }.chunked(4).asTable(2).let {
+            ExtraDisplays.inventoryBackground(
+                4, 2,
+                Displays.padding(2, it),
+            )
+        }.asWidget(),
+    )
+
+
+    private fun getCorpseWidget(glacite: GlaciteData) = PvWidgets.compactLabel(
+        "Corpses Looted",
+        element = PvLayouts.vertical(3) {
+            fun addCorpse(name: String, color: Int) {
+                string(
+                    Text.join(
+                        Text.of("${name.toTitleCase()} Corpses: ").withColor(PvColors.DARK_GRAY),
+                        Text.of((glacite.corpsesLooted[name] ?: 0).toFormattedString()).withColor(color),
+                    ),
+                )
+            }
+
+            addCorpse("lapis", PvColors.BLUE)
+            addCorpse("tungsten", PvColors.GRAY)
+            addCorpse("umber", PvColors.GOLD)
+            addCorpse("vanguard", PvColors.AQUA)
+
+            val maxMilestone = CorpseMilestoneData.data.maxMilestone
+            val currentMilestone = CorpseMilestoneData.getCorpseMilestone(glacite)
+            val max = currentMilestone >= maxMilestone
+            string(
+                Text.join(
+                    Text.of("Corpse Milestone: ").withColor(PvColors.DARK_GRAY),
+                    Text.of(currentMilestone.toString()).withColor(if (max) PvColors.GREEN else PvColors.RED),
+                    Text.of("/$maxMilestone").withColor(PvColors.DARK_GRAY)
+                )
+            )
+        },
+    )
+}

@@ -1,0 +1,58 @@
+{
+    "schemaVersion": 1,
+    "id": "sfpv",
+    "version": "${version}",
+    "name": "SF PV",
+    "description": "SkyFart Profile Viewer: NotEnoughUpdates' SkyBlock profile viewer (/pv), recreated for modern Minecraft.\n\nUI design and textures from NotEnoughUpdates by Moulberry and the NEU contributors (LGPL-3.0).\nBuilt on the SkyBlockPV codebase by Owdding (Meowdding). Portions of this code are from the SkyBlockPv mod.",
+    "authors": [
+        "xeloh"
+    ],
+    "contact": {
+        "homepage": "https://github.com/xeloh/SkyFart-Profile-Viewer",
+        "sources": "https://github.com/xeloh/SkyFart-Profile-Viewer",
+        "issues": "https://github.com/xeloh/SkyFart-Profile-Viewer/issues"
+    },
+    "contributors": [
+        "Moulberry and the NotEnoughUpdates contributors (UI design & textures)",
+        "Owdding / Meowdding (SkyBlockPV: base codebase)"
+    ],
+    "license": [
+        "LicenseRef-SkyBlockPv-1.1",
+        "LGPL-3.0-or-later"
+    ],
+    "icon": "assets/skyblock-pv/skyblock-pv.png",
+    "mixins": [
+        "skyblockpv.mixins.json"
+    ],
+    "environment": "client",
+    "entrypoints": {
+        "client": [
+            {
+                "value": "me.owdding.skyblockpv.SkyBlockPv",
+                "adapter": "kotlin"
+            }
+        ],
+        "catharsis:imc/item_id": [
+            "me.owdding.skyblockpv.utils.CatharsisSupport::id"
+        ],
+        "catharsis:imc/disabled": [
+            "me.owdding.skyblockpv.utils.CatharsisSupport::disabled"
+        ]
+    },
+    "depends": {
+        "fabricloader": ">=0.16.10",
+        "minecraft": "${minecraft_range}",
+        "fabric-api": "*",
+        "fabric-language-kotlin": ">=${fabric_lang_kotlin}",
+        "resourcefullib": ">=${rlib}",
+        "olympus": ">=${olympus}",
+        "skyblock-api": ">=${sbapi}",
+        "meowdding-lib": ">=${mlib}",
+        "resourcefulconfigkt": ">=${rconfigkt}",
+        "resourcefulconfig": ">=${rconfig}"
+    },
+    "breaks": {
+        "neu-pv-revived": "*"
+    },
+    "accessWidener": "skyblockpv.accesswidener"
+}
